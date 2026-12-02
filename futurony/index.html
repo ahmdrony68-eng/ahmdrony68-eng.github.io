@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23080808%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%224%22 fill=%22%23c8ff3d%22/%3E%3C/svg%3E">
+<title>Futurony</title>
+<meta name="description" content="Futurony: tech news, launch dates and creator vlogs by Rony.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+/* Layout: a broadcast control room. Channel switcher drives one big monitor, a launch radar plots real dates, episodes play on hover, and the newswire reads like a live feed. */
+:root{
+  color-scheme:dark;
+  --void:#06070a; --deck:#0e1014; --rule:#22262e; --text:#eef0f2; --dim:#9aa1ab; --lime:#c8ff3d; --amber:#ffb547; --rec:#ff4d4d; --on-lime:#0b0f02;
+  --head:"Unbounded","Arial Black",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Arial,sans-serif; --mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--void);color:var(--text);font:400 1rem/1.6 var(--body);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--void)}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+::selection{background:var(--lime);color:var(--on-lime)}
+.wrap{max-width:1400px;margin-inline:auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
+.dim{color:var(--dim)}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.4vw,2.6rem);font-weight:700;line-height:1.05}
+/* system bar */
+.sys{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:color-mix(in srgb,var(--void) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.sys .wrap{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:26px;height:26px}
+.brand b{font-family:var(--head);font-weight:900;font-size:1rem;letter-spacing:.02em}
+.onair{display:flex;align-items:center;gap:8px}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.sys nav{display:flex;gap:18px}
+.sys nav a{text-decoration:none;color:var(--dim);font-weight:500;font-size:.9rem}
+.sys nav a:hover{color:var(--text)}
+/* control room */
+.room{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding-block:18px}
+.monitor{position:relative;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--rule)}
+.monitor video,.monitor img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.monitor::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,7,10,.55),transparent 28%,transparent 45%,rgba(6,7,10,.92));pointer-events:none}
+.monitor::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}
+.osd{position:absolute;z-index:2;inset:16px 18px auto;display:flex;justify-content:space-between;gap:12px}
+.osd .tag{display:flex;align-items:center;gap:8px}
+.osd .tag i{width:7px;height:7px;background:var(--rec);border-radius:50%}
+.lower{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;display:grid;gap:10px;max-width:880px}
+.lower .kicker{display:inline-flex;gap:10px;align-items:center;justify-self:start;background:var(--lime);color:var(--on-lime);padding:5px 10px;font-family:var(--mono);font-weight:600;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.lower h1{font-size:clamp(1.5rem,3.6vw,3.4rem);font-weight:900;line-height:1}
+.lower p{margin:0;max-width:62ch;color:#d5d9de}
+.lower a.go{justify-self:start;color:var(--lime);font-weight:600;text-decoration:none;border-bottom:1px solid var(--lime)}
+.switch{display:grid;gap:8px;align-content:start}
+.switch .mono{padding-bottom:4px}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:var(--deck);border:1px solid var(--rule);color:var(--text);padding:8px;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.ch img{width:84px;aspect-ratio:16/9;object-fit:cover}
+.ch b{display:block;font-family:var(--mono);font-size:.7rem;color:var(--dim);letter-spacing:.06em}
+.ch span{display:block;font-weight:600;font-size:.9rem;line-height:1.3}
+.ch[aria-pressed=true]{border-color:var(--lime);background:#141a0a}
+.ch[aria-pressed=true] b{color:var(--lime)}
+.ch:hover{border-color:#3a414c}
+.hint{margin:4px 0 0}
+/* countdown */
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 26px;border-block:1px solid var(--rule);padding-block:16px}
+.count strong{font-family:var(--head);font-weight:900;font-size:clamp(1.8rem,4.6vw,3.6rem);font-variant-numeric:tabular-nums;line-height:1;color:var(--lime)}
+.count small{font-family:var(--mono);color:var(--dim);font-size:.7rem;margin-left:4px}
+section{padding-block:clamp(40px,6vw,76px)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+/* radar */
+.radar{position:relative;overflow-x:auto;padding-bottom:6px}
+.axis{position:relative;min-width:860px;height:230px;border-left:1px solid var(--rule)}
+.axis .month{position:absolute;top:0;bottom:24px;border-left:1px dashed var(--rule)}
+.axis .month span{position:absolute;bottom:-24px;left:6px}
+.axis .now{position:absolute;top:0;bottom:24px;width:2px;background:var(--rec)}
+.axis .now span{position:absolute;top:-2px;left:6px;color:var(--rec)}
+.pin{position:absolute;transform:translateX(-7px);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.pin i{width:14px;height:14px;border-radius:50%;border:2px solid var(--amber);flex:none}
+.pin.c i{background:var(--lime);border-color:var(--lime)}
+.pin span{font-size:.85rem}
+.legend{display:flex;gap:18px;flex-wrap:wrap}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:50%;border:2px solid var(--amber)}
+.legend .c i{background:var(--lime);border-color:var(--lime)}
+/* episodes */
+.eps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ep{position:relative;display:grid;gap:10px;text-decoration:none}
+.ep .frame{position:relative;overflow:hidden;aspect-ratio:3/4;background:var(--deck);border:1px solid var(--rule)}
+.ep .frame img,.ep .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .frame video{opacity:0;transition:opacity .4s}
+.ep:hover .frame video,.ep:focus-visible .frame video{opacity:1}
+.ep .badge{position:absolute;z-index:1;top:10px;left:10px;background:var(--void);padding:4px 8px}
+.ep .no{position:absolute;z-index:1;right:10px;bottom:4px;font-family:var(--head);font-weight:900;font-size:3.4rem;line-height:1;color:var(--text);opacity:.9;mix-blend-mode:overlay}
+.ep h3{font-size:1rem;font-weight:700;line-height:1.25}
+.ep p{margin:0;font-size:.9rem}
+/* wire */
+.wirefeed{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.wirefeed a{display:grid;grid-template-columns:110px minmax(0,1fr) 220px;gap:20px;align-items:center;padding-block:18px;border-bottom:1px solid var(--rule);text-decoration:none}
+.wirefeed a:hover h3{color:var(--lime)}
+.wirefeed h3{font-size:clamp(1rem,1.8vw,1.35rem);font-weight:700;line-height:1.2;transition:color .2s}
+.wirefeed p{margin:4px 0 0;font-size:.95rem}
+.wirefeed img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--rule)}
+.flag{display:inline-block;padding:2px 7px;border:1px solid currentColor;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.flag.Confirmed{color:var(--lime)} .flag.Rumour{color:var(--amber)} .flag.draft{color:var(--text);background:#3b1a1a;border-color:#6d2f2f}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:var(--deck);border:1px solid var(--rule);color:var(--dim);font:500 .85rem var(--body);padding:6px 12px;cursor:pointer}
+.filters button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+/* reader */
+.reader{max-width:780px;margin-inline:auto;padding-block:28px 60px}
+.reader .back{background:none;border:0;color:var(--lime);font:600 .95rem var(--body);padding:0;cursor:pointer;margin-bottom:22px}
+.reader h1{font-size:clamp(1.9rem,5vw,3.4rem);font-weight:900;line-height:1.02;margin:14px 0 16px}
+.reader .dek{font-size:1.2rem;color:#d5d9de;margin:0 0 24px}
+.reader .hero{aspect-ratio:16/9;width:100%;object-fit:cover;border:1px solid var(--rule);margin-bottom:30px}
+.reader h2{font-size:1.15rem;margin:34px 0 10px}
+.reader p{margin:0 0 16px}
+.note{border-left:3px solid var(--amber);background:var(--deck);padding:12px 16px;margin:0 0 26px}
+.sources{border-top:1px solid var(--rule);margin-top:36px;padding-top:18px}
+.sources ol{padding-left:20px}
+.sources a{color:var(--lime);overflow-wrap:anywhere}
+.credit{font-size:.8rem;margin-top:-20px;margin-bottom:28px}
+footer{border-top:1px solid var(--rule)}
+footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between;padding-block:24px;font-size:.85rem}
+footer a{color:var(--dim)}
+[data-view=post] .home{display:none} [data-view=home] .reader{display:none}
+@media (max-width:1000px){.room{grid-template-columns:minmax(0,1fr)}.switch{grid-template-columns:repeat(2,minmax(0,1fr))}.switch .mono,.hint{grid-column:1/-1}.eps{grid-template-columns:repeat(2,minmax(0,1fr))}.wirefeed a{grid-template-columns:minmax(0,1fr) 160px}.wirefeed time{grid-column:1/-1}}
+@media (max-width:620px){.monitor{aspect-ratio:4/5}.switch{grid-template-columns:minmax(0,1fr)}.wirefeed a{grid-template-columns:minmax(0,1fr)}.wirefeed img{order:-1}.sys nav{display:none}.ch img{width:72px}}
+@media (hover:none){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.onair i{animation:none}.ep .frame video{display:none}}
+</style>
+</head>
+<body>
+
+<div id="app" data-view="home">
+<header class="sys"><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#c8ff3d" stroke-width="2.5"/><circle cx="16" cy="16" r="5" fill="#c8ff3d"/><path d="M16 2v6M16 24v6M2 16h6M24 16h6" stroke="#c8ff3d" stroke-width="2.5"/></svg><b>FUTURONY</b></a>
+  <span class="onair mono"><i aria-hidden="true"></i>On air</span>
+  <span class="mono dim" id="clock" aria-label="Sydney time"></span>
+  <nav aria-label="Main"><a href="#radar">Launch radar</a><a href="#episodes">Episodes</a><a href="#wire">Newswire</a></nav>
+</div></header>
+
+<main class="home" id="top">
+  <div class="wrap">
+    <div class="room">
+      <div class="monitor" id="monitor" aria-live="polite">
+        <video id="mv" muted loop playsinline autoplay aria-hidden="true"></video>
+        <div class="osd mono"><span class="tag"><i aria-hidden="true"></i><span id="osdch">CH 01</span></span><span id="tc" aria-hidden="true">00:00:00</span></div>
+        <div class="lower"><span class="kicker" id="lk"></span><h1 id="lh"></h1><p id="lp"></p><a class="go" id="lg" href="#">Read the story</a></div>
+      </div>
+      <div class="switch" role="group" aria-label="Channels">
+        <span class="mono dim">Channels</span>
+        <div id="channels" style="display:contents"></div>
+        <p class="hint mono dim">Tip: press 1 to 4 to switch</p>
+      </div>
+    </div>
+    <div class="count" aria-live="off">
+      <span class="mono dim">Countdown to CES 2027, Las Vegas</span>
+      <span><strong id="cd-d">--</strong><small>days</small></span><span><strong id="cd-h">--</strong><small>hrs</small></span><span><strong id="cd-m">--</strong><small>min</small></span>
+    </div>
+  </div>
+
+  <section id="radar" aria-labelledby="radar-h"><div class="wrap">
+    <div class="top"><h2 id="radar-h">Launch radar</h2><div class="legend mono dim"><span class="c"><i></i>Confirmed</span><span><i></i>Rumour or expected</span></div></div>
+    <div class="radar" tabindex="0" aria-label="Timeline from December 2026 to February 2027"><div class="axis" id="axis"></div></div>
+  </div></section>
+
+  <section id="episodes" aria-labelledby="ep-h" style="border-top:1px solid var(--rule)"><div class="wrap">
+    <div class="top"><h2 id="ep-h">Episodes</h2><p class="dim" style="margin:0;max-width:44ch">New vlogs are in production. Hover to preview. Archive films are my own work.</p></div>
+    <div class="eps" id="eps"></div>
+  </div></section>
+
+  <section id="wire" aria-labelledby="wire-h" style="border-top:1px solid var(--rule)"><div class="wrap">
+    <div class="top"><h2 id="wire-h">Newswire</h2><div class="filters" role="group" aria-label="Filter by topic" id="filters"></div></div>
+    <ul class="wirefeed" id="feed"></ul>
+  </div></section>
+</main>
+
+<article class="reader wrap" id="reader"></article>
+
+<footer><div class="wrap">
+  <span>© 2026 Futurony by <a href="https://ahmdrony68-eng.github.io/" target="_blank" rel="noopener">Md Ashikuzzaman Rony</a></span>
+  <span class="dim">Stock video from <a href="https://mixkit.co" target="_blank" rel="noopener">Mixkit</a> under its free licence. News posts link to their sources.</span>
+</div></footer>
+</div>
+
+<script src="posts.js"></script>
+<script>
+(() => {
+  const P = window.POSTS || [], app = document.getElementById("app");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const A = P.filter((p) => p.type === "article"), F = P.filter((p) => p.type === "vlog");
+  const flags = (p) => `${p.status === "draft" ? '<span class="flag draft">Draft</span>' : ""}${p.tag ? `<span class="flag ${esc(p.tag)}">${esc(p.tag)}</span>` : ""}`;
+
+  /* clock */
+  const clock = document.getElementById("clock");
+  const tick = () => { clock.textContent = "Sydney " + new Date().toLocaleTimeString("en-AU", { timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit" }); };
+  tick(); setInterval(tick, 20000);
+
+  /* countdown to CES keynotes, 6 Jan 2027 08:00 Las Vegas (16:00 UTC) */
+  const ces = Date.UTC(2027, 0, 6, 16, 0);
+  const cd = () => { let s = Math.max(0, ces - Date.now()) / 1000; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    document.getElementById("cd-d").textContent = d; document.getElementById("cd-h").textContent = String(h).padStart(2, "0"); document.getElementById("cd-m").textContent = String(m).padStart(2, "0"); };
+  cd(); setInterval(cd, 30000);
+
+  /* channels */
+  const chans = A.slice(0, 4).map((a, i) => ({ n: i + 1, a }));
+  const box = document.getElementById("channels"), mv = document.getElementById("mv");
+  box.innerHTML = chans.map((c) => `<button class="ch" type="button" data-n="${c.n}" aria-pressed="false"><img src="media/${esc(c.a.cover)}" alt=""><span><b>CH 0${c.n} · ${esc(c.a.topic)}</b><span>${esc(c.a.title)}</span></span></button>`).join("");
+  const tune = (n) => {
+    const c = chans[n - 1]; if (!c) return;
+    box.querySelectorAll(".ch").forEach((b) => b.setAttribute("aria-pressed", b.dataset.n == n));
+    document.getElementById("osdch").textContent = "CH 0" + n + " · " + c.a.topic;
+    document.getElementById("lk").textContent = (c.a.tag || "") + (c.a.status === "draft" ? " · Draft" : "");
+    document.getElementById("lh").textContent = c.a.title;
+    document.getElementById("lp").textContent = c.a.dek;
+    document.getElementById("lg").href = "#" + c.a.slug;
+    mv.poster = "media/" + c.a.cover;
+    if (!reduce && c.a.video) { mv.src = "media/" + c.a.video; mv.play().catch(() => {}); } else { mv.removeAttribute("src"); mv.load(); }
+  };
+  box.addEventListener("click", (e) => { const b = e.target.closest(".ch"); if (b) tune(+b.dataset.n); });
+  addEventListener("keydown", (e) => { if (app.dataset.view === "home" && /^[1-4]$/.test(e.key) && !e.target.closest("input,textarea")) tune(+e.key); });
+  tune(1);
+  const tc = document.getElementById("tc");
+  setInterval(() => { const t = mv.currentTime || 0; tc.textContent = `00:${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}:${String(Math.floor((t % 1) * 24)).padStart(2, "0")}`; }, 100);
+
+  /* launch radar: 1 Dec 2026 to 28 Feb 2027 */
+  const start = Date.UTC(2026, 11, 1), end = Date.UTC(2027, 2, 1), x = (t) => ((t - start) / (end - start)) * 100;
+  const pins = [
+    [Date.UTC(2026, 11, 8), "Nothing Ear (note)", false], [Date.UTC(2026, 11, 9), "Motorola Signature 27, India", false],
+    [Date.UTC(2026, 11, 10), "iOS 27.3 (expected)", false], [Date.UTC(2026, 11, 16), "iQOO 16 (mid-Dec)", false],
+    [Date.UTC(2027, 0, 6), "CES 2027 opens", true], [Date.UTC(2027, 0, 25), "Galaxy S27 (rumoured)", false]
+  ];
+  const months = [[Date.UTC(2026, 11, 1), "Dec 2026"], [Date.UTC(2027, 0, 1), "Jan 2027"], [Date.UTC(2027, 1, 1), "Feb 2027"]];
+  document.getElementById("axis").innerHTML = months.map(([t, l]) => `<div class="month" style="left:${x(t)}%"><span class="mono dim">${l}</span></div>`).join("") +
+    `<div class="now" style="left:${Math.min(100, Math.max(0, x(Date.now())))}%"><span class="mono">Today</span></div>` +
+    pins.map(([t, l, c], i) => `<div class="pin ${c ? "c" : ""}" style="left:${x(t)}%;top:${28 + (i % 5) * 34}px"><i aria-hidden="true"></i><span><span class="mono dim">${new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" })}</span> ${esc(l)}</span></div>`).join("");
+
+  /* episodes */
+  const upcoming = [
+    { t: "Ep 01: My video editing setup", d: "The computer, screens and tools I use to edit.", img: "ep-edit", tag: "In production" },
+    { t: "Ep 02: Filming with a drone", d: "What a beginner needs before the first flight.", img: "ep-drone", tag: "Planned" }
+  ];
+  document.getElementById("eps").innerHTML =
+    upcoming.map((e, i) => `<div class="ep" tabindex="0"><div class="frame"><img src="media/${e.img}.jpg" alt="" loading="lazy"><video src="media/${e.img}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><span class="badge mono">${esc(e.tag)}</span><span class="no" aria-hidden="true">0${i + 1}</span></div><h3>${esc(e.t)}</h3><p class="dim">${esc(e.d)}</p></div>`).join("") +
+    F.slice(0, 2).map((f) => `<a class="ep" href="${esc(f.watch)}" target="_blank" rel="noopener"><div class="frame"><img src="media/${esc(f.cover)}" alt="" loading="lazy"><span class="badge mono">Archive · Watch</span></div><h3>${esc(f.title)}</h3><p class="dim">${esc(f.dek)}</p></a>`).join("");
+  document.querySelectorAll(".ep").forEach((el) => { const v = el.querySelector("video"); if (!v || reduce) return;
+    const on = () => v.play().catch(() => {}), off = () => v.pause();
+    el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off); el.addEventListener("focus", on); el.addEventListener("blur", off); });
+
+  /* newswire */
+  const topics = ["All", ...new Set(A.map((a) => a.topic))]; let cur = "All";
+  const fl = document.getElementById("filters");
+  const draw = () => {
+    document.getElementById("feed").innerHTML = A.filter((a) => cur === "All" || a.topic === cur).map((a) => `<li><a href="#${esc(a.slug)}"><time class="mono dim" datetime="${esc(a.date)}">${fmt(a.date)} · ${esc(a.topic)}</time><div>${flags(a)}<h3 style="margin-top:8px">${esc(a.title)}</h3><p class="dim">${esc(a.dek)}</p></div><img src="media/${esc(a.cover)}" alt="" loading="lazy"></a></li>`).join("");
+    fl.innerHTML = topics.map((t) => `<button type="button" aria-pressed="${t === cur}">${esc(t)}</button>`).join("");
+  };
+  fl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { cur = b.textContent; draw(); } });
+  draw();
+
+  /* reader */
+  const reader = document.getElementById("reader");
+  const show = () => {
+    const p = A.find((a) => a.slug === location.hash.slice(1));
+    if (!p) { app.dataset.view = "home"; document.title = "Futurony"; return; }
+    reader.innerHTML = `<button class="back" type="button">← Back to Futurony</button><div>${flags(p)}<span class="mono dim">${fmt(p.date)} 2026 · ${esc(p.topic)}</span></div><h1>${esc(p.title)}</h1><p class="dek">${esc(p.dek)}</p><img class="hero" src="media/${esc(p.cover)}" alt=""><p class="credit mono dim">Image: stock footage from Mixkit</p>${p.tag === "Rumour" ? '<p class="note">Parts of this post come from reports and leaks. The companies involved have not confirmed them.</p>' : ""}${p.body.map((b) => b.startsWith("## ") ? `<h2>${esc(b.slice(3))}</h2>` : `<p>${esc(b)}</p>`).join("")}<div class="sources"><span class="mono">Sources</span><ol>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ol></div>`;
+    app.dataset.view = "post"; document.title = p.title + " | Futurony"; scrollTo(0, 0);
+    reader.querySelector(".back").onclick = () => { location.hash = "wire"; };
+  };
+  addEventListener("hashchange", show); show();
+})();
+</script>
+</body>
+</html>
